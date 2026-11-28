@@ -4,7 +4,7 @@ An online, real-time multiplayer platform for the **Future Card Buddyfight** tra
 
 > Built for a school project. Non-commercial and fan-made. See [Disclaimer](#disclaimer).
 
-**Live site:** [featcrazyball.com](https://featcrazyball.com)
+**Live site:** [featcrazyball.com](https://buddyfight.featcrazyball.com)
 
 <img width="1882" height="893" alt="Screenshot 2026-11-18 170521" src="https://github.com/user-attachments/assets/6f4064e9-12b8-48d2-89d8-c82eae02c12d" />
 *A live match: both players' fields, hands and gauge update in real time, with the game log and controls on the right.*
