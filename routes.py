@@ -28,15 +28,15 @@ def register():
         confirmation = request.form.get('confirmation')
 
         # Validate input
-        if len(username) < 3:
+        if len(username) < 3: # type: ignore
             flash("Username must be at least 3 characters long.", "error")
             return redirect(url_for('routes.register'))
 
-        if len(password) < 8:
+        if len(password) < 8: # type: ignore
             flash("Passwords must be at least 8 characters long.", "error")
             return redirect(url_for('routes.register'))
 
-        if password != confirmation:
+        if password != confirmation: # type: ignore
             flash("Passwords do not match!", "error")
             return redirect(url_for('routes.register'))
 
@@ -60,8 +60,8 @@ def register():
         unlocked_cards = [card.id for card in trial_deck_cards]  # Extract card numbers
 
         # Create new user
-        hashed_password = generate_password_hash(password)
-        new_user = User(username=username, email=email, password=hashed_password, role='user', unlocked_cards=unlocked_cards)
+        hashed_password = generate_password_hash(password) # type: ignore
+        new_user = User(username=username, email=email, password=hashed_password, role='user', unlocked_cards=unlocked_cards) # type: ignore
         db.session.add(new_user)
         db.session.commit()
 
@@ -78,7 +78,7 @@ def login():
         password = request.form.get('password')
 
         user = User.query.filter_by(username=username).first()
-        if user and check_password_hash(user.password, password):
+        if user and check_password_hash(user.password, password):# type: ignore
             session['user'] = user.username
             session['user_role'] = user.role
             return redirect(url_for('routes.home', usr=user.username))
@@ -179,22 +179,22 @@ def add_card():
             is_horizontal = True
 
         new_card = Card(
-            card_no=card_no,
-            name=name,
-            rarity=rarity,
-            world=world,
-            attribute=attribute,
-            size=size,
-            defense=defense,
-            critical=critical,
-            power=power,
-            ability_effect=ability_effect,
-            flavor_text=flavor_text,
-            illustrator=illustrator,
-            image_url=image_url,
-            detail_url=detail_url,
-            type=type,
-            is_horizontal=is_horizontal
+            card_no=card_no, # type: ignore
+            name=name, # type: ignore
+            rarity=rarity, # type: ignore
+            world=world, # type: ignore
+            attribute=attribute, # type: ignore
+            size=size, # type: ignore
+            defense=defense, # type: ignore
+            critical=critical, # pyright: ignore[reportCallIssue]
+            power=power, # type: ignore
+            ability_effect=ability_effect, # type: ignore
+            flavor_text=flavor_text, # type: ignore
+            illustrator=illustrator, # type: ignore
+            image_url=image_url, # type: ignore
+            detail_url=detail_url, # type: ignore
+            type=type, # type: ignore
+            is_horizontal=is_horizontal # type: ignore
         )
 
         db.session.add(new_card)
@@ -207,7 +207,7 @@ def add_card():
 @routes.route('/god_mode', methods=['POST'])
 def god_mode():
     user = User.query.filter_by(username=session['user']).first()
-    user.unlocked_cards = [card.id for card in Card.query.all()]
+    user.unlocked_cards = [card.id for card in Card.query.all()] # type: ignore
     db.session.commit()
     return jsonify({"status": "success", "message": "God mode activated!"})
 
@@ -287,11 +287,11 @@ def make_payment():
 
     try:
         payment = PaymentHistory(
-            username=session['user'],
-            item_id=item_id,
-            item_price=float(item_price)
+            username=session['user'], # type: ignore
+            item_id=item_id, # type: ignore
+            item_price=float(item_price) # type: ignore
         )
-        user.tickets += item.count
+        user.tickets += item.count # type: ignore
         db.session.add(payment)
         db.session.commit()
         return jsonify({"status": "success", "message": 'Payment Successful'}), 200
@@ -319,7 +319,7 @@ def create_room():
 @login_required
 def join_room_http():
     data = request.json
-    room_code = data.get('room_code')
+    room_code = data.get('room_code') # type: ignore
     if not room_code or room_code not in chat_rooms:
         return jsonify({"error": "Room not found"}), 404
     return jsonify({"status": "success"})
@@ -336,8 +336,8 @@ def arenaHome():
 def arenaLobby():
     user = User.query.filter_by(username=session['user']).first()
     selected_deck = None
-    if user.selected_deck_id:
-        deck = Deck.query.get(user.selected_deck_id)
+    if user.selected_deck_id: # type: ignore
+        deck = Deck.query.get(user.selected_deck_id) # type: ignore
         if deck:
             selected_deck = deck.name
 
@@ -358,47 +358,47 @@ def spectator_join(room_code):
     player1data = User.query.filter_by(username=player1).first()
     player2data = User.query.filter_by(username=player2).first()
 
-    player1_profile = player1data.profile_image
-    player2_profile = player2data.profile_image
+    player1_profile = player1data.profile_image # type: ignore
+    player2_profile = player2data.profile_image # type: ignore
 
     if player1_profile == "uploads/default_profile.jpg":
         player1_profile = "default_profile.jpg"
     else:
-        player1_profile = player1data.profile_image
+        player1_profile = player1data.profile_image # type: ignore
 
     if player2_profile == "uploads/default_profile.jpg":
         player2_profile = "default_profile.jpg"
     else:
-        player2_profile = player2data.profile_image
+        player2_profile = player2data.profile_image # type: ignore
 
-    player1Sleeve = Sleeve.query.get(player1data.selected_sleeve_id)
-    player2Sleeve = Sleeve.query.get(player2data.selected_sleeve_id)
+    player1Sleeve = Sleeve.query.get(player1data.selected_sleeve_id) # type: ignore
+    player2Sleeve = Sleeve.query.get(player2data.selected_sleeve_id) # type: ignore
 
-    player1Sleeve = player1Sleeve.sleeve
-    player2Sleeve = player2Sleeve.sleeve
+    player1Sleeve = player1Sleeve.sleeve # type: ignore
+    player2Sleeve = player2Sleeve.sleeve # type: ignore
 
-    player1_deck = Deck.query.get(player1data.selected_deck_id)
-    player2_deck = Deck.query.get(player2data.selected_deck_id)
+    player1_deck = Deck.query.get(player1data.selected_deck_id) # type: ignore
+    player2_deck = Deck.query.get(player2data.selected_deck_id) # type: ignore
 
-    player1Flag = player1_deck.flagLink
-    player2Flag = player2_deck.flagLink
+    player1Flag = player1_deck.flagLink # type: ignore
+    player2Flag = player2_deck.flagLink # type: ignore
 
-    player1_buddy = Card.query.get(player1_deck.buddy_card_id)
-    player2_buddy = Card.query.get(player2_deck.buddy_card_id)
+    player1_buddy = Card.query.get(player1_deck.buddy_card_id) # type: ignore
+    player2_buddy = Card.query.get(player2_deck.buddy_card_id) # type: ignore
 
     return render_template(
         'gameplay.html',
         room_code=room_code,
-        player1=player1data.username,
+        player1=player1data.username, # type: ignore
         player1_profile=f"/uploads/{player1_profile}",
         player1_sleeve=player1Sleeve,
-        player2=player2data.username,
+        player2=player2data.username, # type: ignore
         player2_profile=f'/uploads/{player2_profile}',
         player2_sleeve=player2Sleeve,
         player1_flag=f'/{player1Flag}',
         player2_flag=f'/{player2Flag}',
-        player1_buddy=player1_buddy.image_url,
-        player2_buddy=player2_buddy.image_url
+        player1_buddy=player1_buddy.image_url, # type: ignore
+        player2_buddy=player2_buddy.image_url # type: ignore
     )
 
 @routes.route('/spectator/information/<room_code>', methods=['POST'])
@@ -452,34 +452,34 @@ def gameplay(room_code):
     opponent = User.query.filter_by(username=opponent_name).first() if opponent_name else None
 
     user_sleeve = Sleeve.query.get(current_user.selected_sleeve_id)
-    user_sleeve_img = user_sleeve.sleeve 
+    user_sleeve_img = user_sleeve.sleeve  # type: ignore
 
     opp_sleeve_img = None
     if opponent:
         opp_sleeve = Sleeve.query.get(opponent.selected_sleeve_id)
         if opp_sleeve:
-            opp_sleeve_img = opp_sleeve.sleeve
+            opp_sleeve_img = opp_sleeve.sleeve # type: ignore
 
     if current_user.profile_image == "uploads/default_profile.jpg":
         user_profile_picture = "default_profile.jpg"
     else:
         user_profile_picture = current_user.profile_image
     
-    if opponent.profile_image == "uploads/default_profile.jpg":
+    if opponent.profile_image == "uploads/default_profile.jpg": # type: ignore
         opponent_profile_picture = "default_profile.jpg"
     else:
-        opponent_profile_picture = opponent.profile_image
+        opponent_profile_picture = opponent.profile_image # type: ignore
 
-    user_deck = Deck.query.get(current_user.selected_deck_id)
-    opponent_deck = Deck.query.get(opponent.selected_deck_id)
+    user_deck = Deck.query.get(current_user.selected_deck_id) # type: ignore
+    opponent_deck = Deck.query.get(opponent.selected_deck_id) # type: ignore
 
     # Flags
-    user_flag_img = user_deck.flagLink
-    opponent_flag_img = opponent_deck.flagLink
+    user_flag_img = user_deck.flagLink # type: ignore
+    opponent_flag_img = opponent_deck.flagLink # type: ignore
 
     # Buddy
-    user_buddy = Card.query.get(user_deck.buddy_card_id)
-    opponent_buddy = Card.query.get(opponent_deck.buddy_card_id)
+    user_buddy = Card.query.get(user_deck.buddy_card_id) # type: ignore
+    opponent_buddy = Card.query.get(opponent_deck.buddy_card_id) # type: ignore
 
     # Used for testing
     room = game_rooms[room_code]['players']
@@ -490,13 +490,13 @@ def gameplay(room_code):
         username=current_user.username,
         user_profile=f"/uploads/{user_profile_picture}",  # or /uploads/ if needed
         user_sleeve=user_sleeve_img,
-        opponent_name=opponent.username,
+        opponent_name=opponent.username, # type: ignore
         opponent_profile=f'/uploads/{opponent_profile_picture}',
         opponent_sleeve=opp_sleeve_img,
         user_flag=user_flag_img,
         opponent_flag=opponent_flag_img,
-        user_buddy=user_buddy.image_url,
-        opponent_buddy=opponent_buddy.image_url,
+        user_buddy=user_buddy.image_url, # type: ignore
+        opponent_buddy=opponent_buddy.image_url, # type: ignore
         room = room
     )
 
@@ -543,8 +543,8 @@ def sleeves():
     user = User.query.filter_by(username=session['user']).first()
 
     selected_sleeve = None
-    if user.selected_sleeve_id:
-        selected_sleeve = Sleeve.query.get(user.selected_sleeve_id)
+    if user.selected_sleeve_id: # type: ignore
+        selected_sleeve = Sleeve.query.get(user.selected_sleeve_id) # type: ignore
 
     return render_template(
         'sleeves.html',
@@ -659,13 +659,13 @@ def create_deck():
 
     try:
         new_deck = Deck(
-            username=username, 
-            name=deckName, 
-            flag=flag, 
-            flagLink=flagImg, 
-            initial_life=initial_life, 
-            initial_gauge=initial_gauge, 
-            initial_hand_size=initial_hand_size
+            username=username, # type: ignore
+            name=deckName,  # type: ignore
+            flag=flag,  # type: ignore
+            flagLink=flagImg,  # type: ignore
+            initial_life=initial_life,  # type: ignore
+            initial_gauge=initial_gauge,  # type: ignore
+            initial_hand_size=initial_hand_size  # type: ignore
         )
         db.session.add(new_deck)
         db.session.commit()
@@ -800,7 +800,7 @@ def edit_deck():
 
     if selected_deck.buddy_card_id:
         buddy_card = Card.query.get(selected_deck.buddy_card_id)
-        if buddy_card.name in stuff_all:
+        if buddy_card.name in stuff_all: # type: ignore
             unlocked_cards_data = [card.to_dict() for card in all_unlocked_cards]
 
     return render_template(
@@ -858,7 +858,7 @@ def get_deck():
     stuff_all = ['Fake Replica Weapon, Gemclone']
     if selected_deck.buddy_card_id:
         buddy_card = Card.query.get(selected_deck.buddy_card_id)
-        if buddy_card.name in stuff_all:
+        if buddy_card.name in stuff_all: # type: ignore
             unlocked_cards_data = [card.to_dict() for card in all_unlocked_cards]
             valid_flags = [
                 'Ancient World', 'Danger World', 'Darkness Dragon World', 'Divine Guardians', 'Dragon Ein',
@@ -948,8 +948,8 @@ def get_ticket_count():
 @login_required
 def gacha_pull():
     data = request.json
-    pull_type = data.get('type')
-    selected_world = data.get('world') 
+    pull_type = data.get('type') # type: ignore
+    selected_world = data.get('world')  # type: ignore
 
     excluded_urls = [
         'https://s3-ap-northeast-1.amazonaws.com/en.fc-buddyfight.com/wordpress/wp-content/images/cardlist/s/bf_h00.png',
@@ -1016,7 +1016,7 @@ def about():
 @login_required
 def settings():
     username = User.query.filter_by(username=session['user']).first()
-    email = username.email
+    email = username.email # type: ignore
 
     payments = PaymentHistory.query.filter_by(username=session['user']).all()
     payment_data = []
@@ -1030,7 +1030,7 @@ def settings():
                 "price": f"{payment.item_price:.2f}",
                 "date": payment.timestamp.strftime("%Y-%m-%d %H:%M:%S"),
             }
-        payment_data.append(payment_detail)
+        payment_data.append(payment_detail) # type: ignore
 
     matches = Match.query.filter_by(username=session['user']).all()
     match_data = [
@@ -1163,10 +1163,10 @@ def user_report():
 
     try:
         report_card = Report(
-            user_reporting=user_reporting,
-            user_being_reported=user_being_reported if user_being_reported else None,
-            report_type=report_type,
-            detail=detail
+            user_reporting=user_reporting, # type: ignore
+            user_being_reported=user_being_reported if user_being_reported else None, # type: ignore
+            report_type=report_type, # type: ignore
+            detail=detail # type: ignore
         )
         db.session.add(report_card)
         db.session.commit()
@@ -1174,8 +1174,8 @@ def user_report():
     except SQLAlchemyError as e:
         db.session.rollback()
         return jsonify({"status": "error", "message": f"An error submitting your report occurred: {str(e)}"}), 500
-    except:
-        return jsonify({"status": "error", "message": f"An error submitting your report occurred: {str(e)}"}), 500
+    except: 
+        return jsonify({"status": "error", "message": f"An error submitting your report occurred: {str(e)}"}), 500 # type: ignore
     finally:
         db.session.close()
 
@@ -1194,18 +1194,18 @@ def update_profile_picture():
         return jsonify({"status": "error", "message": "No file selected."}), 400
 
     if file and allowed_file(file.filename):
-        filename = secure_filename(f"{username.username}.{file.filename.rsplit('.', 1)[1].lower()}")
+        filename = secure_filename(f"{username.username}.{file.filename.rsplit('.', 1)[1].lower()}") # type: ignore
         filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
 
         try:
-            old_file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], username.profile_image.split('/')[-1])
+            old_file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], username.profile_image.split('/')[-1]) # type: ignore
             if os.path.exists(old_file_path):
                 os.remove(old_file_path)
         except Exception as e:
             print(f"Error deleting old profile picture: {e}")
 
         file.save(filepath)
-        username.profile_image = f"profile_images/{filename}"
+        username.profile_image = f"profile_images/{filename}" # type: ignore
         db.session.commit()
 
         return jsonify({
@@ -1309,7 +1309,7 @@ def get_payments():
 
     for payment in payment_data:
         item = Item.query.filter_by(id=payment['item_id']).first()
-        payment['item_id'] = item.count
+        payment['item_id'] = item.count # type: ignore
 
     return jsonify({"payments": payment_data})
 
@@ -1416,7 +1416,7 @@ def add_anime():
     video = request.form.get('anime-episode-link')
     season = request.form.get('anime-season')
 
-    new_anime = Episode(title=episode, video_url=video, season=season)
+    new_anime = Episode(title=episode, video_url=video, season=season) # type: ignore
     db.session.add(new_anime)
     db.session.commit()
 
@@ -1495,25 +1495,25 @@ def update_user():
         #     if user.role == 'admin':
         #         return jsonify({'status':'error', 'message':'Unaurthorised action.'}), 403
 
-        email = data.get('email', user.email)
+        email = data.get('email', user.email) # type: ignore
         if email and '@' not in email:  
             return jsonify({"status": "error", "message": "Invalid email format"}), 400
-        user.email = email
+        user.email = email # type: ignore
 
-        role = data.get('role', user.role)
+        role = data.get('role', user.role) # type: ignore
         if role not in ['user', 'admin', 'vip']: 
             return jsonify({"status": "error", "message": "Invalid role"}), 400
-        user.role = role
+        user.role = role # type: ignore
 
         try:
-            user.wins = int(data.get('wins', user.wins))
-            user.losses = int(data.get('losses', user.losses))
-            user.tickets = int(data.get('tickets', user.tickets))
+            user.wins = int(data.get('wins', user.wins)) # type: ignore
+            user.losses = int(data.get('losses', user.losses)) # type: ignore
+            user.tickets = int(data.get('tickets', user.tickets)) # type: ignore
         except ValueError:
             return jsonify({"status": "error", "message": "Invalid numeric input"}), 400
 
         if reset_password:
-            user.password = generate_password_hash('12345678')
+            user.password = generate_password_hash('12345678') # type: ignore
 
         new_username = data.get('new_username')
         if new_username and new_username != username:
@@ -1521,7 +1521,7 @@ def update_user():
                 return jsonify({"status": "error", "message": "Username already taken"}), 400
 
             Deck.query.filter_by(username=username).update({"username": new_username})
-            user.username = new_username
+            user.username = new_username # type: ignore
 
         db.session.commit()
         return jsonify({"status": "success", "message": "User updated successfully."}), 200
@@ -1559,7 +1559,7 @@ def delete_account(username):
         current_app.logger.error(f"Failed to delete user: {e}")
         return jsonify({"status": "error", "message": f"Failed to delete user: {str(e)}"}), 500
 
-@routes.route('/admin/sleeves', methods=['GET', 'POST'])
+@routes.route('/admin/sleeves', methods=['GET', 'POST']) # type: ignore
 @login_required
 @admin_required
 def manage_sleeves():
@@ -1576,12 +1576,12 @@ def manage_sleeves():
 
             sleeve_count = Sleeve.query.count() + 1
             original_filename = file.filename
-            extension = original_filename.rsplit('.', 1)[1].lower()
+            extension = original_filename.rsplit('.', 1)[1].lower() # type: ignore
             new_filename = f"_Sleeve{sleeve_count}.{extension}"
             filepath = os.path.join(current_app.config['UPLOAD_SLEEVE'], new_filename)
             file.save(filepath)
 
-            new_sleeve = Sleeve(sleeve=f"img/sleeves/{new_filename}", sleeve_type=sleeve_type)
+            new_sleeve = Sleeve(sleeve=f"img/sleeves/{new_filename}", sleeve_type=sleeve_type) # type: ignore
             db.session.add(new_sleeve)
             db.session.commit()
 

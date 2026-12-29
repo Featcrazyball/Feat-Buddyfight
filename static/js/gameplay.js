@@ -350,7 +350,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         console.error("Failed to parse occupant hostCard:", err);
                         return;
                     }
-                    // If occupantObj has an instance_id, use it as the 'spell_id'
                     if (!occupantObj.instance_id) {
                         showModal("No occupant to place soul into!", "error");
                         return;

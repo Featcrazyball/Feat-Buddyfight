@@ -33,7 +33,7 @@ class Main:
         @self.socketio.on('connect')
         @login_required
         def handle_connect():
-            print("Socket connected, SID:", request.sid)
+            print("Socket connected, SID:", request.sid) # type: ignore
 
 class ChatRooms(Namespace):
     def __init__(self, socketio, chat_rooms):
@@ -59,10 +59,10 @@ class ChatRooms(Namespace):
                     "room": room, 
                     "message": msg, 
                     "username": "System"
-                }, room=room)
+                }, room=room) # type: ignore
 
             history = chat_rooms[room]["messages"][-500:]
-            emit('room_history', history, room=request.sid)
+            emit('room_history', history, room=request.sid) # type: ignore
 
         @self.socketio.on('leave_room')
         @login_required
@@ -79,7 +79,7 @@ class ChatRooms(Namespace):
                 "room": room,
                 "message": msg,
                 "username": "System"
-            }, room=room)
+            }, room=room) # type: ignore
 
         @self.socketio.on('send_message')
         @login_required
@@ -90,10 +90,10 @@ class ChatRooms(Namespace):
 
             if room == "Events":
                 user = User.query.filter_by(username=username).first()
-                if user.role != 'admin':
+                if user.role != 'admin': # type: ignore
                     emit('chat_error', {
                         "message": "Only admins can chat in Events."
-                    }, room=request.sid)
+                    }, room=request.sid) # type: ignore
                     return
 
             add_message_to_room(room, username, message)
@@ -102,7 +102,7 @@ class ChatRooms(Namespace):
                 "room": room,
                 "message": message,
                 "username": username
-            }, room=room)
+            }, room=room) # type: ignore
 
 class LobbyCreation(Namespace):
     def __init__(self, socketio, game_rooms, user_rooms):
@@ -142,27 +142,27 @@ class LobbyCreation(Namespace):
         @login_required
         def create_game_room():
             user = User.query.filter_by(username=session['user']).first()
-            user_deck = Deck.query.get(user.selected_deck_id)
-            profile_picture = user.profile_image
-            username = user.username
+            user_deck = Deck.query.get(user.selected_deck_id) # type: ignore
+            profile_picture = user.profile_image # type: ignore
+            username = user.username # type: ignore
 
             if username in user_rooms:
-                emit('error', {"message": "You are already in a room.", "status": "error"}, room=request.sid)
+                emit('error', {"message": "You are already in a room.", "status": "error"}, room=request.sid) # type: ignore
                 return
 
-            if user.selected_deck_id is None:
-                emit('error', {"message": "Please select a deck first.", "status": "error"}, room=request.sid)
+            if user.selected_deck_id is None: # type: ignore
+                emit('error', {"message": "Please select a deck first.", "status": "error"}, room=request.sid) # type: ignore
                 return
             
-            if user_deck.buddy_card_id is None:
-                emit('error', {"message": "Please select a buddy card first.", "status": "error"}, room=request.sid)
+            if user_deck.buddy_card_id is None: # type: ignore
+                emit('error', {"message": "Please select a buddy card first.", "status": "error"}, room=request.sid) # type: ignore
                 return
             
-            if len(user_deck.cards) < 50:
-                emit('error', {"message": "Deck must have at least 50 cards.", "status": "error"}, room=request.sid)
+            if len(user_deck.cards) < 50: # type: ignore
+                emit('error', {"message": "Deck must have at least 50 cards.", "status": "error"}, room=request.sid) # type: ignore 
                 return
 
-            if user.profile_image == "uploads/default_profile.jpg":
+            if user.profile_image == "uploads/default_profile.jpg": # type: ignore
                 profile_picture = "default_profile.jpg"
 
             room_code = generate_room_code()
@@ -180,7 +180,7 @@ class LobbyCreation(Namespace):
             emit('game_room_created', {
                 "status": "success",
                 "room_code": room_code,
-            }, room=request.sid)
+            }, room=request.sid) # type: ignore
 
             url = discord_channel_create
             data = {
@@ -201,7 +201,7 @@ class LobbyCreation(Namespace):
                 room_code = user_rooms[username]
 
             if room_code not in game_rooms:
-                emit('error', {"message": "Invalid or non-existent room.", "status": "error"}, room=request.sid)
+                emit('error', {"message": "Invalid or non-existent room.", "status": "error"}, room=request.sid) # type: ignore
                 return
             
             players = game_rooms[room_code]["players"]
@@ -219,7 +219,7 @@ class LobbyCreation(Namespace):
                 emit('room_closed', {
                     "message": "You have left the room.",
                     "redirect_url": url_for('routes.arenaLobby'),
-                }, room=request.sid)
+                }, room=request.sid) # type: ignore
 
         @self.socketio.on('join_game_room')
         @login_required
@@ -227,31 +227,31 @@ class LobbyCreation(Namespace):
             room_code = data.get('room')
             username = session.get('user')
 
-            user = User.query.filter_by(username=username).first()
-            user_deck = Deck.query.filter_by(id=user.selected_deck_id).first()
+            user = User.query.filter_by(username=username).first() # type: ignore
+            user_deck = Deck.query.filter_by(id=user.selected_deck_id).first() # type: ignore
 
             if username in user_rooms:
-                emit('error', {"message": "You are already in a room.", "status": "error"}, room=request.sid)
+                emit('error', {"message": "You are already in a room.", "status": "error"}, room=request.sid) # type: ignore
                 return
 
-            if user.selected_deck_id is None:
-                emit('error', {"message": "Please select a deck first.", "status": "error"}, room=request.sid)
+            if user.selected_deck_id is None: # type: ignore
+                emit('error', {"message": "Please select a deck first.", "status": "error"}, room=request.sid) # type: ignore
                 return
             
-            if user_deck.buddy_card_id is None:
-                emit('error', {"message": "Please select a buddy card first.", "status": "error"}, room=request.sid)
+            if user_deck.buddy_card_id is None: # type: ignore
+                emit('error', {"message": "Please select a buddy card first.", "status": "error"}, room=request.sid) # type: ignore
                 return
 
-            if len(user_deck.cards) < 50:
-                emit('error', {"message": "Deck must have at least 50 cards.", "status": "error"}, room=request.sid)
+            if len(user_deck.cards) < 50: # type: ignore
+                emit('error', {"message": "Deck must have at least 50 cards.", "status": "error"}, room=request.sid) # type: ignore
                 return
 
             if room_code not in game_rooms:
-                emit('error', {"message": "Room does not exist.", "status": "error"}, room=request.sid)
+                emit('error', {"message": "Room does not exist.", "status": "error"}, room=request.sid) # type: ignore      
                 return
 
             if len(game_rooms[room_code]["players"].keys()) >= 2:
-                emit('error', {"message": "Room is full.", "status": "error"}, room=request.sid)
+                emit('error', {"message": "Room is full.", "status": "error"}, room=request.sid) # type: ignore
                 return
 
             join_room(room_code)
@@ -265,22 +265,22 @@ class LobbyCreation(Namespace):
             room_data = game_rooms[room_code]
             # Decks
             player_opponent = User.query.filter_by(username=opponent).first()
-            opponent_deck = Deck.query.filter_by(id=player_opponent.selected_deck_id).first()
+            opponent_deck = Deck.query.filter_by(id=player_opponent.selected_deck_id).first() # type: ignore
 
             # Link to card model
-            user_deck_card_ids = user_deck.cards     
-            opponent_deck_card_ids = opponent_deck.cards 
+            user_deck_card_ids = user_deck.cards     # type: ignore
+            opponent_deck_card_ids = opponent_deck.cards  # type: ignore
 
             # Shuffling Deck
             user_deck_card_ids = shuffle_deck(user_deck_card_ids)
             opponent_deck_card_ids = shuffle_deck(opponent_deck_card_ids)
 
             # Getting Hand and gauge
-            user_hand_ids, user_remaining_deck = draw_cards(user_deck_card_ids, user_deck.initial_hand_size)
-            user_gauge_ids, user_remaining_deck = draw_cards(user_remaining_deck, user_deck.initial_gauge)
+            user_hand_ids, user_remaining_deck = draw_cards(user_deck_card_ids, user_deck.initial_hand_size) # type: ignore
+            user_gauge_ids, user_remaining_deck = draw_cards(user_remaining_deck, user_deck.initial_gauge) # type: ignore
 
-            opponent_hand_ids, opponent_remaining_deck = draw_cards(opponent_deck_card_ids, opponent_deck.initial_hand_size)
-            opponent_gauge_ids, opponent_remaining_deck = draw_cards(opponent_remaining_deck, opponent_deck.initial_gauge)
+            opponent_hand_ids, opponent_remaining_deck = draw_cards(opponent_deck_card_ids, opponent_deck.initial_hand_size) # type: ignore
+            opponent_gauge_ids, opponent_remaining_deck = draw_cards(opponent_remaining_deck, opponent_deck.initial_gauge) # type: ignore
 
             # Get card data
             user_hand = get_card_data(user_hand_ids, session['user'])
@@ -305,10 +305,10 @@ class LobbyCreation(Namespace):
                 opponentPhase = 'Draw Phase'
 
             game_rooms[room_code]['players'][username] = {
-                    'current_life': user_deck.initial_life,
-                    'current_gauge_size': user_deck.initial_gauge,
+                    'current_life': user_deck.initial_life, # type: ignore
+                    'current_gauge_size': user_deck.initial_gauge, # type: ignore
                     'current_gauge': user_gauge,
-                    'current_hand_size': user_deck.initial_hand_size,
+                    'current_hand_size': user_deck.initial_hand_size, # type: ignore
                     'current_hand': user_hand,
                     'deck_list': user_deck_list,
                     'current_deck_count': user_deck_count,
@@ -326,10 +326,10 @@ class LobbyCreation(Namespace):
                 }
 
             game_rooms[room_code]['players'][opponent] = {
-                'current_life': opponent_deck.initial_life,
-                'current_gauge_size': opponent_deck.initial_gauge,
+                'current_life': opponent_deck.initial_life, # type: ignore
+                'current_gauge_size': opponent_deck.initial_gauge, # type: ignore
                 'current_gauge': opponent_gauge,
-                'current_hand_size': opponent_deck.initial_hand_size,
+                'current_hand_size': opponent_deck.initial_hand_size,# type: ignore
                 'current_hand': opponent_hand,
                 'deck_list': opponent_deck_list,
                 'current_deck_count': opponent_deck_count,
@@ -350,17 +350,17 @@ class LobbyCreation(Namespace):
                 gevent.sleep(0.1)
                 emit('joining_game_player', {
                     'opponent': opponent
-                }, room=request.sid)
+                }, room=request.sid) # type: ignore
 
                 emit('room_creator_player', {
                     'opponent': username
-                }, room=room_code, include_self=False)
+                }, room=room_code, include_self=False) # type: ignore
 
                 emit('room_ready', {
                     "message": f"Room {room_code} is ready!",
                     "room_code": room_code,
                     "redirect_url": url_for('routes.gameplay', room_code=room_code),
-                }, room=room_code)
+                }, room=room_code)# type: ignore
 
                 emit("active_game_rooms", {}, broadcast=True)
                 url = discord_channel_create
@@ -378,7 +378,7 @@ class LobbyCreation(Namespace):
             username = session['user']
 
             if room_code not in game_rooms:
-                emit('error', {"message": "Invalid or non-existent room.", "status": "error"}, room=request.sid)
+                emit('error', {"message": "Invalid or non-existent room.", "status": "error"}, room=request.sid) # type: ignore
                 return
 
             players = game_rooms[room_code]["players"]
@@ -391,7 +391,7 @@ class LobbyCreation(Namespace):
 
                 if len(players) == 1:
                     remaining_user = next(iter(players.keys()), None)
-                    self.socketio.emit('game_end', {
+                    self.socketio.emit('game_end', { # type: ignore
                         "message": f"Game End. Winner: {remaining_user}",
                         "room_code": room_code,
                         "redirect_url": url_for('routes.arenaLobby'),
@@ -400,15 +400,15 @@ class LobbyCreation(Namespace):
                     winner = User.query.filter_by(username=remaining_user).first()
                     loser = User.query.filter_by(username=username).first()
 
-                    winner.tickets += 10
-                    loser.tickets += 3
-                    winner.wins += 1
-                    loser.losses += 1
+                    winner.tickets += 10 # type: ignore
+                    loser.tickets += 3 # type: ignore
+                    winner.wins += 1 # type: ignore
+                    loser.losses += 1# type: ignore
                     db.session.commit()
 
-                    winner_match = Match(username=remaining_user, winner=winner.username, loser=loser.username)
+                    winner_match = Match(username=remaining_user, winner=winner.username, loser=loser.username) # type: ignore
                     db.session.add(winner_match)
-                    loser_match = Match(username=username, winner=winner.username, loser=loser.username)
+                    loser_match = Match(username=username, winner=winner.username, loser=loser.username)# type: ignore
                     db.session.add(loser_match)
                     db.session.commit()
 
@@ -428,17 +428,17 @@ class LobbyCreation(Namespace):
                 elif len(players) == 0:
                     del game_rooms[room_code]
 
-                self.socketio.emit('update_active_game_rooms', get_active_game_rooms_list())
+                self.socketio.emit('update_active_game_rooms', get_active_game_rooms_list()) # type: ignore
 
                 emit('room_closed', {
                     "message": "You have left the room.",
                     "redirect_url": url_for('routes.arenaLobby'),
-                }, room=request.sid)
+                }, room=request.sid) # type: ignore
 
             else:
-                emit('error', {"message": "You are not in that room.", "status": "error"}, room=request.sid)
+                emit('error', {"message": "You are not in that room.", "status": "error"}, room=request.sid) # type: ignore
             
-            emit("active_game_rooms", {}, broadcast=True)
+            emit("active_game_rooms", {}, broadcast=True) # type: ignore
 
         @self.socketio.on('spectate_game')
         @login_required
@@ -447,7 +447,7 @@ class LobbyCreation(Namespace):
             username = session['user']
 
             if room_code not in game_rooms:
-                emit('error', {"message": "Room does not exist.", "status": "error"}, room=request.sid)
+                emit('error', {"message": "Room does not exist.", "status": "error"}, room=request.sid) # type: ignore
                 return
 
             join_room(room_code)
@@ -455,7 +455,7 @@ class LobbyCreation(Namespace):
             emit('spectate_game', {
                 'room_code': room_code,
                 'room_data': game_rooms[room_code],
-            }, room=request.sid)
+            }, room=request.sid) # type: ignore
 
 class ArenaGameplay(Namespace):
     def __init__(self, socketio, game_rooms, user_rooms):
@@ -479,16 +479,16 @@ class ArenaGameplay(Namespace):
             phase = data.get('phase')
             username = session['user']
 
-            game_rooms[room_code]['players'][username]['current_phase'] = data.get('phase')
+            game_rooms[room_code]['players'][username]['current_phase'] = data.get('phase') # type: ignore
 
             emit('phase_updated', {
                 'phase': phase
-            }, room=room_code, include_self=False)
+            }, room=room_code, include_self=False) # type: ignore
 
             emit('mini_chat_message', {
                 'sender': 'System',
                 'message': f"{username} has entered the {phase}."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
             
         @self.socketio.on('search_gauge_open')
         @in_game
@@ -499,7 +499,7 @@ class ArenaGameplay(Namespace):
             emit('mini_chat_message', {
                 'sender': 'System',
                 'message': f"{username} is searching his gauge."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
         
         @self.socketio.on('spectator_phase_update')
         def spectator_phase_update(data):
@@ -516,7 +516,7 @@ class ArenaGameplay(Namespace):
             emit('spectator_phase_updated', {
                 'phase1': phase1,
                 'phase2': phase2
-            }, room=room_code)  
+            }, room=room_code) # type: ignore
 
         # Life Counter [Complete]
         @self.socketio.on('life_increase')
@@ -526,7 +526,7 @@ class ArenaGameplay(Namespace):
             username = session['user']
             game_rooms[room_code]['players'][username]['current_life'] += 1
             current_life = game_rooms[room_code]['players'][username]['current_life']
-            emit('life_update', {'current_life': current_life}, room=room_code, include_self=False)
+            emit('life_update', {'current_life': current_life}, room=room_code, include_self=False) # type: ignore
 
         @self.socketio.on('life_decrease')
         @in_game
@@ -535,7 +535,7 @@ class ArenaGameplay(Namespace):
             username = session['user']
             game_rooms[room_code]['players'][username]['current_life'] -= 1
             current_life = game_rooms[room_code]['players'][username]['current_life']
-            emit('life_update', {'current_life': current_life}, room=room_code, include_self=False)
+            emit('life_update', {'current_life': current_life}, room=room_code, include_self=False) # type: ignore
 
         @self.socketio.on('spectator_life_update')
         def spectator_life_update(data):
@@ -551,7 +551,7 @@ class ArenaGameplay(Namespace):
             emit('spectator_life_updated', {
                 'life1': life1,
                 'life2': life2
-            }, room=room_code)
+            }, room=room_code) # type: ignore
 
         # Card Draw [Complete]
         @self.socketio.on('draw_card')
@@ -567,7 +567,7 @@ class ArenaGameplay(Namespace):
                     'sender': 'System',
                     'status': 'error',
                     'message': "Invalid Number of Cards"
-                }, room=request.sid)
+                }, room=request.sid) # type: ignore
                 return
 
             if (game_rooms[room_code]['players'][username]['current_deck_count']) - cards_drawn <= 0:
@@ -575,10 +575,10 @@ class ArenaGameplay(Namespace):
                     'sender': 'System',
                     'status': 'error',
                     'message': "Not Enough Cards in Deck"
-                }, room=request.sid)
+                }, room=request.sid) # type: ignore
                 return
 
-            drawn_cards, remaining_deck = draw_cards(deck, cards_drawn)
+            drawn_cards, remaining_deck = draw_cards(deck, cards_drawn) # type: ignore
             game_rooms[room_code]['players'][username]['deck_list'] = remaining_deck
             game_rooms[room_code]['players'][username]['current_deck_count'] = len(remaining_deck)
             game_rooms[room_code]['players'][username]['current_hand_size'] += cards_drawn
@@ -587,12 +587,12 @@ class ArenaGameplay(Namespace):
             english_checker = 'card' if cards_drawn == 1 else 'cards'
             english_checker_2 = 'a' if cards_drawn == 1 else cards_drawn
 
-            emit('update_game_information', {}, room=room_code)
+            emit('update_game_information', {}, room=room_code) # type: ignore
 
             emit('mini_chat_message', {
                 'sender': 'System',
                 'message': f"{username} has drawn {english_checker_2} {english_checker}."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
 
         # Gauge Update [Complete]
         @self.socketio.on('gauge_update')
@@ -609,7 +609,7 @@ class ArenaGameplay(Namespace):
                     'sender': 'System',
                     'status': 'error',
                     'message': f"{username} does not have enough gauge to pay."
-                }, room=request.sid)
+                }, room=request.sid) # type: ignore
                 return
             
             if (game_rooms[room_code]['players'][username]['current_deck_count']) - gauge_change <= 0:
@@ -617,19 +617,19 @@ class ArenaGameplay(Namespace):
                     'sender': 'System',
                     'status': 'error',
                     'message': "Not Enough Cards in Deck"
-                }, room=request.sid)
+                }, room=request.sid) # type: ignore
                 return
 
             deck = game_rooms[room_code]['players'][username]['deck_list']
 
-            if gauge_change > 0:
-                gauge_cards, remaining_deck = draw_cards(deck, gauge_change)
+            if gauge_change > 0: 
+                gauge_cards, remaining_deck = draw_cards(deck, gauge_change) # type: ignore
                 game_rooms[room_code]['players'][username]['deck_list'] = remaining_deck
                 game_rooms[room_code]['players'][username]['current_deck_count'] = len(remaining_deck)
                 game_rooms[room_code]['players'][username]['current_gauge'].extend(gauge_cards)
                 game_rooms[room_code]['players'][username]['current_gauge_size'] += gauge_change
 
-                emit('update_game_information', {}, room=room_code)
+                emit('update_game_information', {}, room=room_code) # type: ignore
 
             if gauge_change < 0:
                 for _ in range(abs(gauge_change)):
@@ -638,7 +638,7 @@ class ArenaGameplay(Namespace):
                     game_rooms[room_code]['players'][username]['dropzone'].append(gauge_taken_away)
                     game_rooms[room_code]['players'][username]['current_gauge_size'] -= 1
 
-                    emit('update_game_information', {}, room=room_code)
+                    emit('update_game_information', {}, room=room_code) # type: ignore
                     gevent.sleep(0.1)
 
             english_checker = 'gained' if gauge_change > 0 else 'paid'
@@ -646,7 +646,7 @@ class ArenaGameplay(Namespace):
             emit('mini_chat_message', {
                 'sender': 'System',
                 'message': f"{username} has {english_checker} {abs(gauge_change)} gauge."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
 
         # Card call [Complete]
         @self.socketio.on('card_move')
@@ -676,12 +676,12 @@ class ArenaGameplay(Namespace):
             else:
                 english = None
 
-            emit('update_game_information', {}, room=room_code)
+            emit('update_game_information', {}, room=room_code) # type: ignore
 
             emit('mini_chat_message', {
                 'sender': 'System',
                 'message': english
-            }, room=room_code)
+            }, room=room_code) # type: ignore
 
         @self.socketio.on("highlight_card")
         @in_game
@@ -704,7 +704,7 @@ class ArenaGameplay(Namespace):
                 else:
                     game_rooms[room_code]['players'][username]['highlighter'] = card_data["instance_id"]
 
-            emit("update_game_information", {}, room=room_code)
+            emit("update_game_information", {}, room=room_code) # type: ignore
 
         @self.socketio.on("card_rest_toggle")
         @in_game
@@ -726,12 +726,12 @@ class ArenaGameplay(Namespace):
                 else:
                     action = 'rests'
 
-            emit("update_game_information", {}, room=room_code)
+            emit("update_game_information", {}, room=room_code) # type: ignore
 
             emit("mini_chat_message", {
                 "sender": "System",
                 "message": f"{card_data['name']} {action}."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
 
         @self.socketio.on("buddy_call")
         @in_game
@@ -744,15 +744,15 @@ class ArenaGameplay(Namespace):
                 emit("mini_chat_message", {
                     "sender": "System",
                     "message": f"{username} is cheating."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
             elif game_rooms[room_code]["players"][username]["buddy_rest"] == False:
                 game_rooms[room_code]['players'][username]['buddy_rest'] = True
                 emit("mini_chat_message", {
                     "sender": "System",
                     "message": f"{username} Buddycalls."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
 
-            emit("update_game_information", {}, room=room_code)
+            emit("update_game_information", {}, room=room_code) # type: ignore
 
         @self.socketio.on('search_deck_open')
         @in_game
@@ -763,9 +763,9 @@ class ArenaGameplay(Namespace):
             emit('mini_chat_message', {
                 'sender': 'System',
                 'message': f"{username} has opened the deck."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
             
-            emit('update_game_information', {}, room=request.sid)
+            emit('update_game_information', {}, room=request.sid) # type: ignore
 
         @self.socketio.on('search_deck_close')
         @in_game
@@ -776,9 +776,9 @@ class ArenaGameplay(Namespace):
             emit('mini_chat_message', {
                 'sender': 'System',
                 'message': f"{username} has closed the deck."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
             
-            emit('update_game_information', {}, room=request.sid)
+            emit('update_game_information', {}, room=request.sid) # type: ignore
 
         @self.socketio.on('search_dropzone_open')
         @in_game
@@ -789,7 +789,7 @@ class ArenaGameplay(Namespace):
             emit('mini_chat_message', {
                 'sender': 'System',
                 'message': f"{username} has opened the dropzone."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
             
         @self.socketio.on('search_dropzone_close')
         @in_game
@@ -800,7 +800,7 @@ class ArenaGameplay(Namespace):
             emit('mini_chat_message', {
                 'sender': 'System',
                 'message': f"{username} has closed the dropzone."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
             
         @self.socketio.on('search_opponent_dropzone_open')
         @in_game
@@ -811,7 +811,7 @@ class ArenaGameplay(Namespace):
             emit('mini_chat_message', {
                 'sender': 'System',
                 'message': f"{username} has opened the opponent's dropzone."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
             
         @self.socketio.on('search_opponent_dropzone_close')
         @in_game
@@ -822,7 +822,7 @@ class ArenaGameplay(Namespace):
             emit('mini_chat_message', {
                 'sender': 'System',
                 'message': f"{username} has closed the opponent's dropzone."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
 
         # Shuffle Deck [Complete]
         @self.socketio.on('shuffle_deck')
@@ -835,12 +835,12 @@ class ArenaGameplay(Namespace):
             deck = shuffle_deck(deck)
             game_rooms[room_code]['players'][username]['deck_list'] = deck
 
-            emit('update_game_information', {}, room=room_code)
+            emit('update_game_information', {}, room=room_code) # type: ignore
 
             emit('mini_chat_message', {
                 'sender': 'System',
                 'message': f"{username} has shuffled the deck."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
 
         # Drop Top Deck to Dropzone [Complete]
         @self.socketio.on('top_deck_to_dropzone')
@@ -855,7 +855,7 @@ class ArenaGameplay(Namespace):
                     'sender': 'System',
                     'status': 'error',
                     'message': "Invalid Number of Cards"
-                }, room=request.sid)
+                }, room=request.sid) # type: ignore
                 return
 
             deck = game_rooms[room_code]['players'][username]['deck_list']
@@ -864,20 +864,20 @@ class ArenaGameplay(Namespace):
                     'sender': 'System',
                     'status': 'error',
                     'message': f"{username} does not have enough cards in deck."
-                }, room=request.sid)
+                }, room=request.sid) # type: ignore
                 return
             
-            cards, remaining_deck = draw_cards(deck, cards_dropped)
+            cards, remaining_deck = draw_cards(deck, cards_dropped) # type: ignore
             game_rooms[room_code]['players'][username]['deck_list'] = remaining_deck
             game_rooms[room_code]['players'][username]['current_deck_count'] = len(remaining_deck)
             game_rooms[room_code]['players'][username]['dropzone'].extend(cards)
 
-            emit('update_game_information', {}, room=room_code)
+            emit('update_game_information', {}, room=room_code) # type: ignore
 
             emit('mini_chat_message', {
                 'sender': 'System',
                 'message': f"{username} has dropped {cards_dropped} cards from the top of the deck to the dropzone."
-                }, room=room_code)
+                }, room=room_code) # type: ignore
 
         #  Top Deck to Soul 
         @self.socketio.on('top_deck_to_soul')
@@ -896,7 +896,7 @@ class ArenaGameplay(Namespace):
                     'sender': 'System',
                     'status': 'error',
                     'message': "Invalid Number of Cards"
-                }, room=request.sid)
+                }, room=request.sid) # type: ignore
                 return
 
             player_data = self.game_rooms[room_code]['players'][username]
@@ -907,10 +907,10 @@ class ArenaGameplay(Namespace):
                     'sender': 'System',
                     'status': 'error',
                     'message': f"{username} does not have enough cards in deck."
-                }, room=request.sid)
+                }, room=request.sid) # type: ignore 
                 return
 
-            cards, remaining_deck = draw_cards(deck, cards_dropped)
+            cards, remaining_deck = draw_cards(deck, cards_dropped) # type: ignore
             player_data['deck_list'] = remaining_deck
             player_data['current_deck_count'] = len(remaining_deck)
 
@@ -922,11 +922,11 @@ class ArenaGameplay(Namespace):
                     occupant.setdefault('soul', [])
                     occupant['soul'].extend(cards)
                     host_name = occupant['name']
-                    emit('update_game_information', {}, room=room_code)
+                    emit('update_game_information', {}, room=room_code) # type: ignore
                     emit('mini_chat_message', {
                         'sender': 'System',
                         'message': f"{username} placed top {cards_dropped} {card_thingy} of the deck into {host_name}'s soul."
-                    }, room=room_code)
+                    }, room=room_code) # type: ignore
                     return
 
             for s in player_data['spells']:
@@ -934,11 +934,11 @@ class ArenaGameplay(Namespace):
                     s.setdefault('soul', [])
                     s['soul'].extend(cards)
                     host_name = s['name']
-                    emit('update_game_information', {}, room=room_code)
+                    emit('update_game_information', {}, room=room_code) # type: ignore
                     emit('mini_chat_message', {
                         'sender': 'System',
                         'message': f"{username} placed top {cards_dropped} {card_thingy} of the deck into {host_name}'s soul. (spell)."
-                    }, room=room_code)
+                    }, room=room_code) # type: ignore   
                     return
 
         # Look at top Deck
@@ -956,7 +956,7 @@ class ArenaGameplay(Namespace):
                     'sender': 'System',
                     'status': 'error',
                     'message': "Invalid Number of Cards"
-                }, room=request.sid)
+                }, room=request.sid) # type: ignore
                 return
             
             if (game_rooms[room_code]['players'][username]['current_deck_count']) - cards_look <= 0:
@@ -964,32 +964,31 @@ class ArenaGameplay(Namespace):
                     'sender': 'System',
                     'status': 'error',
                     'message': f"{username} does not have enough cards in deck."
-                }, room=request.sid)
+                }, room=request.sid) # type: ignore
                 return
             
-            cards, remaining_deck = draw_cards(deck, cards_look)
+            cards, remaining_deck = draw_cards(deck, cards_look)# type: ignore
             game_rooms[room_code]['players'][username]['deck_list'] = remaining_deck
             game_rooms[room_code]['players'][username]['current_deck_count'] = len(remaining_deck)
             game_rooms[room_code]['players'][username]['look'].extend(cards)
 
-            emit('update_game_information', {}, room=room_code)
+            emit('update_game_information', {}, room=room_code) # type: ignore
 
             emit('mini_chat_message', {
                 'sender': 'System',
                 'message': f"{username} is looking at the top {cards_look} cards of the deck."
-                }, room=room_code)
-
+                }, room=room_code) # type: ignore
         # Mini Chat [Complete]
         @self.socketio.on("mini_chat_send")
         @login_required
-        def mini_chat_send(data):
+        def mini_chat_send(data): # type: ignore
             room_code = data.get("room")
             message = data.get("message")
             sender = session['user']
             emit("mini_chat_message", {
                 "sender": sender,
                 "message": message
-            }, room=room_code)
+            }, room=room_code) # type: ignore
 
         # DELETE THIS LATER
         @self.socketio.on("mini_chat_spam")
@@ -1000,7 +999,7 @@ class ArenaGameplay(Namespace):
             emit("mini_chat_message", {
                 "sender": sender,
                 "message": message
-            }, room=room_code)
+            }, room=room_code) # type: ignore
 
         # Game End [Complete]
         @self.socketio.on("game_end")
@@ -1012,4 +1011,4 @@ class ArenaGameplay(Namespace):
             emit("game_end", {
                 'message': f"Game End. Winner: {winner}",
                 "winner": winner
-            }, room=room_code)
+            }, room=room_code) # type: ignore

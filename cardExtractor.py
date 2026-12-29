@@ -1,4 +1,5 @@
 import requests, re
+from urllib.parse import quote
 from bs4 import BeautifulSoup
 from models import db, Card  # Import models and db instance
 
@@ -12,6 +13,78 @@ def clean_description(text):
             seen.add(part)
             unique_parts.append(part)
     return '■'.join(unique_parts).strip()
+
+
+def extract_best_image_url(soup):
+    html = str(soup)
+    image_match = re.search(
+        r"(/wordpress/wp-content/images/cardlist/[^\"'\s>]+)",
+        html,
+        flags=re.IGNORECASE,
+    )
+    if not image_match:
+        image_match = re.search(
+            r"https?://s3-ap-northeast-1\.amazonaws\.com/en\.fc-buddyfight\.com(/wordpress/wp-content/images/cardlist/[^\"'\s>]+)",
+            html,
+            flags=re.IGNORECASE,
+        )
+
+    if not image_match:
+        return None
+
+    image_path = image_match.group(1)
+    return f"https://en.fc-buddyfight.com{image_path}"
+
+
+def get_current_card_image_url(card_no):
+    card_no = str(card_no).strip()
+    if not card_no:
+        return None
+
+    encoded_card_no = quote(card_no, safe='')
+    detail_url = f"https://en.fc-buddyfight.com/cardlist/cardDetail/?cardno={encoded_card_no}"
+    try:
+        response = requests.get(detail_url, timeout=20)
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        print(f"Failed to fetch card image for {card_no}: {exc}")
+        return None
+
+    soup = BeautifulSoup(response.content, "html.parser")
+    return extract_best_image_url(soup)
+
+
+def refresh_card_image_if_needed(card):
+    if not card or not card.card_no:
+        return False
+
+    card_no = str(card.card_no).strip()
+    current_image = (card.image_url or "").strip()
+
+    if "opentheflag" in current_image.lower():
+        return False
+
+    live_image = get_current_card_image_url(card_no)
+    if not live_image:
+        return False
+
+    if live_image != current_image:
+        card.image_url = live_image
+        db.session.commit()
+        print(f"Updated {card_no}: {current_image} -> {live_image}")
+        return True
+
+    return False
+
+
+def refresh_all_card_images_from_website():
+    updated_count = 0
+    for card in Card.query.order_by(Card.id).all():
+        if refresh_card_image_if_needed(card):
+            updated_count += 1
+    print(f"Refreshed {updated_count} card images.")
+    return updated_count
+
 
 #get some details from site
 def scrape_card_details(card_url):
@@ -38,9 +111,7 @@ def scrape_card_details(card_url):
         image_div = soup.find("div", class_="image_h")
         is_horizontal = True
 
-    card_details["image_url"] = (
-        image_div.img["src"] if image_div and image_div.img else "/static/images/default_card.png"
-    )
+    card_details["image_url"] = extract_best_image_url(soup) or "/static/images/default_card.png"
     card_details["is_horizontal"] = is_horizontal  # Add flag to indicate orientation
 
     # Add checks to ensure the card name exists
